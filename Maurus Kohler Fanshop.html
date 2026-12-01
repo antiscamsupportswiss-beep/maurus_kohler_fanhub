@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maurus Kohler Fanshop</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f2f4f1;--surface:#ffffff;--ink:#16222b;--muted:#5d6b75;--accent:#1d6b57;--accent-ink:#ffffff;--line:#d5dbd6;--tile:#e3ebe5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181d;--surface:#18232a;--ink:#eef2ef;--muted:#9aa9b2;--accent:#4fc2a0;--accent-ink:#0b1a15;--line:#2b3a43;--tile:#1f2e35}}
+:root[data-theme="dark"]{--bg:#10181d;--surface:#18232a;--ink:#eef2ef;--muted:#9aa9b2;--accent:#4fc2a0;--accent-ink:#0b1a15;--line:#2b3a43;--tile:#1f2e35}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
+.cartbtn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.hero{padding:36px 0 28px}
+.hero h1{font-size:clamp(2.6rem,9vw,5.6rem);line-height:.95;letter-spacing:-.04em;margin:0 0 16px;font-weight:800}
+.hero p{max-width:46ch;color:var(--muted);margin:0 0 20px;font-size:1.05rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 22px}
+.tab{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;padding-bottom:48px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.art{aspect-ratio:4/3;background:var(--tile);display:grid;place-items:center;font-size:4.2rem}
+.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3{margin:0;font-size:1.05rem}
+.info p{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.price{font-weight:700}
+.add{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{position:fixed;inset:0 0 0 auto;width:min(400px,100%);background:var(--surface);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;z-index:20;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}
+.panel.open{transform:none}
+@media (prefers-reduced-motion:reduce){.panel{transition:none}}
+.panel h2{margin:0 0 12px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty button{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem;margin:14px 0}
+label{display:block;font-size:.88rem;margin:10px 0 4px;color:var(--muted)}
+input,select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.close{align-self:flex-end;background:none;border:0;color:var(--ink);font-size:1.6rem;cursor:pointer}
+.empty{color:var(--muted);padding:12px 0}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:.85rem}
+.ok{background:var(--tile);border-radius:10px;padding:14px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Maurus Kohler Fanshop</div>
+    <button class="cartbtn" id="open">Warenkorb (<span id="count">0</span>)</button>
+  </header>
+  <section class="hero">
+    <h1>Fanartikel für echte Fans.</h1>
+    <p>Shirts, Hoodies, Caps und mehr. Wähle deine Artikel, leg sie in den Warenkorb und sende deine Bestellung ab.</p>
+  </section>
+  <div class="tabs" id="tabs"></div>
+  <main class="grid" id="grid"></main>
+  <footer>Inoffizieller Fanshop. Preise in CHF, inkl. MwSt. zzgl. Versand.</footer>
+</div>
+
+<aside class="panel" id="panel" aria-label="Warenkorb">
+  <button class="close" id="close" aria-label="Warenkorb schliessen">×</button>
+  <h2>Warenkorb</h2>
+  <div id="lines"></div>
+  <div class="total"><span>Total</span><span id="total">CHF 0.00</span></div>
+  <div id="checkout">
+    <label for="name">Name</label><input id="name" autocomplete="name">
+    <label for="mail">E-Mail</label><input id="mail" type="email" autocomplete="email">
+    <label for="addr">Adresse</label><input id="addr" autocomplete="street-address">
+    <label for="pay">Zahlungsart</label>
+    <select id="pay"><option>Rechnung</option><option>TWINT</option><option>Kreditkarte</option></select>
+    <button class="add" id="order" style="width:100%;margin-top:14px;padding:12px">Bestellung absenden</button>
+    <p class="note">Demo-Version: Es wird keine echte Zahlung ausgelöst.</p>
+  </div>
+  <div id="done"></div>
+</aside>
+
+<script>
+var P=[
+{id:1,n:"Fan-Shirt",d:"Bio-Baumwolle, Unisex",p:35,c:"Kleidung",e:"👕"},
+{id:2,n:"Hoodie",d:"Warm, mit Kapuze",p:69,c:"Kleidung",e:"🧥"},
+{id:3,n:"Cap",d:"Verstellbar, gesticktes Logo",p:28,c:"Kleidung",e:"🧢"},
+{id:4,n:"Tasse",d:"Keramik, 3 dl",p:16,c:"Zuhause",e:"☕"},
+{id:5,n:"Poster A2",d:"Hochwertiger Druck",p:19,c:"Zuhause",e:"🖼️"},
+{id:6,n:"Sticker-Set",d:"10 wetterfeste Sticker",p:9,c:"Extras",e:"⭐"},
+{id:7,n:"Stoffbeutel",d:"Robust, für den Alltag",p:14,c:"Extras",e:"👜"},
+{id:8,n:"Trinkflasche",d:"Edelstahl, 5 dl",p:24,c:"Extras",e:"🧴"}
+];
+var cart={},cat="Alle";
+var $=function(i){return document.getElementById(i)};
+function chf(x){return "CHF "+x.toFixed(2)}
+function tabs(){
+  var cs=["Alle","Kleidung","Zuhause","Extras"];
+  $("tabs").innerHTML=cs.map(function(c){return '<button class="tab" aria-pressed="'+(c===cat)+'" data-c="'+c+'">'+c+'</button>'}).join("");
+  Array.prototype.forEach.call($("tabs").children,function(b){b.onclick=function(){cat=b.dataset.c;tabs();grid()}});
+}
+function grid(){
+  $("grid").innerHTML=P.filter(function(x){return cat==="Alle"||x.c===cat}).map(function(x){
+    return '<article class="card"><div class="art" aria-hidden="true">'+x.e+'</div><div class="info"><h3>'+x.n+'</h3><p>'+x.d+'</p><div class="row"><span class="price">'+chf(x.p)+'</span><button class="add" data-id="'+x.id+'">In den Warenkorb</button></div></div></article>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".add[data-id]"),function(b){b.onclick=function(){add(+b.dataset.id,1);$("panel").classList.add("open")}});
+}
+function add(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];render()}
+function render(){
+  var ids=Object.keys(cart),sum=0,n=0;
+  $("lines").innerHTML=ids.length?ids.map(function(i){
+    var x=P.filter(function(p){return p.id==i})[0],q=cart[i];sum+=x.p*q;n+=q;
+    return '<div class="line"><span>'+x.e+' '+x.n+'<br><small>'+chf(x.p)+'</small></span><span class="qty"><button data-i="'+i+'" data-d="-1" aria-label="Weniger">−</button> '+q+' <button data-i="'+i+'" data-d="1" aria-label="Mehr">+</button></span></div>';
+  }).join(""):'<div class="empty">Dein Warenkorb ist leer. Füge einen Artikel hinzu.</div>';
+  Array.prototype.forEach.call($("lines").querySelectorAll("button"),function(b){b.onclick=function(){add(+b.dataset.i,+b.dataset.d)}});
+  $("total").textContent=chf(sum);$("count").textContent=n;
+  $("checkout").style.display=ids.length?"block":"none";
+}
+$("open").onclick=function(){$("panel").classList.add("open")};
+$("close").onclick=function(){$("panel").classList.remove("open")};
+$("order").onclick=function(){
+  if(!$("name").value.trim()||!$("mail").value.trim()||!$("addr").value.trim()){$("done").innerHTML='<div class="ok">Bitte Name, E-Mail und Adresse ausfüllen.</div>';return}
+  var nr="MK-"+Math.floor(10000+Math.random()*90000);
+  cart={};render();
+  $("done").innerHTML='<div class="ok"><strong>Danke, '+$("name").value.replace(/</g,"&lt;")+'!</strong><br>Deine Bestellung '+nr+' wurde erfasst (Demo).</div>';
+};
+tabs();grid();render();
+</script>
+</body>
+</html>
